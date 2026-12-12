@@ -8,6 +8,8 @@ ARG VERSION
 LABEL build_version="Linuxserver.io version:- ${VERSION} Build-date:- ${BUILD_DATE}"
 LABEL maintainer="roxedus, thelamer"
 
+ENV _ANSIBLE_TEMPLAR_SANDBOX_MODE=allow_unsafe_attributes
+
 RUN \
   echo "**** install build packages ****" && \
   YQ_VERSION=v4.53.6 &&\
