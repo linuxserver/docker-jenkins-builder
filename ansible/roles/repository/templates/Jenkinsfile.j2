@@ -695,7 +695,7 @@ pipeline {
                 echo "true" > /tmp/${COMMIT_SHA}-${BUILD_NUMBER}
                 if [[ "${BRANCH_NAME}" == "${GH_DEFAULT_BRANCH}" ]]; then
                   JOB_EXIST_STATUS=$(curl --retry 8 -s -o /dev/null -w "%{http_code}" -I --user "${JENKINS_USER}:${JENKINS_TOKEN}" "https://ci.linuxserver.io/job/Auto-External-Triggers/job/${LS_REPO}/api/json")
-                  if [ "${JOB_EXIST_STATUS}" == "404" ]]; then
+                  if [[ "${JOB_EXIST_STATUS}" == "404" ]]; then
                     echo "No external trigger job found on Jenkins, creating one."
                     curl --retry 5 -X POST -f -u "${JENKINS_USER}:${JENKINS_TOKEN}" "https://ci.linuxserver.io/job/Auto-External-Triggers/createItem?name=${LS_REPO}" --header "Content-Type: text/xml" --data-binary @${TEMPDIR}/docker-${CONTAINER_NAME}/.github/jenkins-config.xml
                   elif [[ "${JOB_EXIST_STATUS}" == "200" ]]; then
