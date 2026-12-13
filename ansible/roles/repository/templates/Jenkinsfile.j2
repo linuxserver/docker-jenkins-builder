@@ -1649,7 +1649,7 @@ EOF
           git pull https://LinuxServer-CI:${GITHUB_TOKEN}@github.com/${LS_USER}/${LS_REPO}.git {{ ls_branch }}
           git push https://LinuxServer-CI:${GITHUB_TOKEN}@github.com/${LS_USER}/${LS_REPO}.git {{ ls_branch }}
           rm -Rf ${TEMPDIR}
-          curl -X DELETE -u "${JENKINS_USER}:${JENKINS_TOKEN}" "https://ci.linuxserver.io/job/Auto-External-Triggers/job/${LS_REPO}/" || :
+          curl -X DELETE --retry 5 -u "${JENKINS_USER}:${JENKINS_TOKEN}" "https://ci.linuxserver.io/job/Auto-External-Triggers/job/${LS_REPO}/" || :
           '''
         }
       }
