@@ -51,6 +51,7 @@
   <builders>
     <hudson.tasks.Shell>
       <command>curl -X POST \
+    --retry 5 \
     -H &quot;Authorization: token ${GITHUB_TOKEN}&quot; \
     -H &quot;Accept: application/vnd.github.v3+json&quot; \
     -d &apos;{&quot;ref&quot;:&quot;refs/heads/{{ ls_branch }}&quot;}&apos; \
