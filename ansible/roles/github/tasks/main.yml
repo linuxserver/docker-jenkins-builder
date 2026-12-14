@@ -67,7 +67,7 @@
     - CONTRIBUTING.md
     - FUNDING.yml
     - PULL_REQUEST_TEMPLATE.md
-    - jenkins-config.xml
+    - jenkins-ext-config.xml
 
 - name: Populate Github AGENTS file
   template:

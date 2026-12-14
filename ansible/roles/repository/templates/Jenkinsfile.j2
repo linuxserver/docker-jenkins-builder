@@ -150,7 +150,7 @@ pipeline {
           env.CODE_URL = 'https://github.com/' + env.LS_USER + '/' + env.LS_REPO + '/commit/' + env.GIT_COMMIT
           env.DOCKERHUB_LINK = 'https://hub.docker.com/r/' + env.DOCKERHUB_IMAGE + '/tags/'
           env.PULL_REQUEST = env.CHANGE_ID
-          env.TEMPLATED_FILES = 'Jenkinsfile README.md LICENSE .editorconfig AGENTS.md ./.github/CONTRIBUTING.md ./.github/FUNDING.yml ./.github/jenkins-config.xml ./.github/ISSUE_TEMPLATE/config.yml ./.github/ISSUE_TEMPLATE/issue.bug.yml ./.github/ISSUE_TEMPLATE/issue.feature.yml ./.github/PULL_REQUEST_TEMPLATE.md{% if project_deprecation_status != true %} ./.github/workflows/external_trigger_scheduler.yml ./.github/workflows/greetings.yml ./.github/workflows/package_trigger_scheduler.yml ./.github/workflows/call_issue_pr_tracker.yml ./.github/workflows/call_issues_cron.yml ./.github/workflows/permissions.yml{% if custom_external_trigger != true %} ./.github/workflows/external_trigger.yml{% endif %}{% endif %}{% if sponsor_links is defined %} ./root/donate.txt{% endif %}{% if project_deprecation_status %} ./root/etc/s6-overlay/s6-rc.d/init-deprecate/run ./root/etc/s6-overlay/s6-rc.d/init-deprecate/up ./root/etc/s6-overlay/s6-rc.d/init-deprecate/type ./root/etc/s6-overlay/s6-rc.d/init-deprecate/dependencies.d/init-config-end ./root/etc/s6-overlay/s6-rc.d/init-services/dependencies.d/init-deprecate ./root/etc/s6-overlay/s6-rc.d/user/contents.d/init-deprecate{% endif %}'
+          env.TEMPLATED_FILES = 'Jenkinsfile README.md LICENSE .editorconfig AGENTS.md ./.github/CONTRIBUTING.md ./.github/FUNDING.yml ./.github/jenkins-ext-config.xml ./.github/ISSUE_TEMPLATE/config.yml ./.github/ISSUE_TEMPLATE/issue.bug.yml ./.github/ISSUE_TEMPLATE/issue.feature.yml ./.github/PULL_REQUEST_TEMPLATE.md{% if project_deprecation_status != true %} ./.github/workflows/external_trigger_scheduler.yml ./.github/workflows/greetings.yml ./.github/workflows/package_trigger_scheduler.yml ./.github/workflows/call_issue_pr_tracker.yml ./.github/workflows/call_issues_cron.yml ./.github/workflows/permissions.yml{% if custom_external_trigger != true %} ./.github/workflows/external_trigger.yml{% endif %}{% endif %}{% if sponsor_links is defined %} ./root/donate.txt{% endif %}{% if project_deprecation_status %} ./root/etc/s6-overlay/s6-rc.d/init-deprecate/run ./root/etc/s6-overlay/s6-rc.d/init-deprecate/up ./root/etc/s6-overlay/s6-rc.d/init-deprecate/type ./root/etc/s6-overlay/s6-rc.d/init-deprecate/dependencies.d/init-config-end ./root/etc/s6-overlay/s6-rc.d/init-services/dependencies.d/init-deprecate ./root/etc/s6-overlay/s6-rc.d/user/contents.d/init-deprecate{% endif %}'
           if ( env.SYFT_IMAGE_TAG == null ) {
             env.SYFT_IMAGE_TAG = 'latest'
           }
@@ -694,22 +694,22 @@ pipeline {
                 git push https://LinuxServer-CI:${GITHUB_TOKEN}@github.com/${LS_USER}/${LS_REPO}.git {{ ls_branch }}
                 echo "true" > /tmp/${COMMIT_SHA}-${BUILD_NUMBER}
                 if [[ "${BRANCH_NAME}" == "${GH_DEFAULT_BRANCH}" ]]; then
-                  JOB_EXIST_STATUS=$(curl --retry 8 -s -o /dev/null -w "%{http_code}" -I --user "${JENKINS_USER}:${JENKINS_TOKEN}" "https://ci.linuxserver.io/job/Auto-External-Triggers/job/${LS_REPO}/api/json")
-                  if [[ "${JOB_EXIST_STATUS}" == "404" ]]; then
+                  EXT_JOB_EXIST_STATUS=$(curl --retry 8 -s -o /dev/null -w "%{http_code}" -I --user "${JENKINS_USER}:${JENKINS_TOKEN}" "https://ci.linuxserver.io/job/Auto-External-Triggers/job/${LS_REPO}/api/json")
+                  if [[ "${EXT_JOB_EXIST_STATUS}" == "404" ]]; then
                     echo "No external trigger job found on Jenkins, creating one."
-                    curl --retry 5 -X POST -f -u "${JENKINS_USER}:${JENKINS_TOKEN}" "https://ci.linuxserver.io/job/Auto-External-Triggers/createItem?name=${LS_REPO}" --header "Content-Type: text/xml" --data-binary @${TEMPDIR}/docker-${CONTAINER_NAME}/.github/jenkins-config.xml
-                  elif [[ "${JOB_EXIST_STATUS}" == "200" ]]; then
+                    curl --retry 5 -X POST -f -u "${JENKINS_USER}:${JENKINS_TOKEN}" "https://ci.linuxserver.io/job/Auto-External-Triggers/createItem?name=${LS_REPO}" --header "Content-Type: text/xml" --data-binary @${TEMPDIR}/docker-${CONTAINER_NAME}/.github/jenkins-ext-config.xml
+                  elif [[ "${EXT_JOB_EXIST_STATUS}" == "200" ]]; then
                     JENKINS_EXT_TRIGGER_CONFIG=$(curl --retry 5 --user "${JENKINS_USER}:${JENKINS_TOKEN}" -fSsL "https://ci.linuxserver.io/job/Auto-External-Triggers/job/${LS_REPO}/config.xml")
-                    if [[ $(sed 's/<?xml version="1.1"/<?xml version="1.0"/' "${TEMPDIR}/docker-${CONTAINER_NAME}/.github/jenkins-config.xml" | yq -p xml '.project.properties."hudson.model.ParametersDefinitionProperty".parameterDefinitions."hudson.model.StringParameterDefinition".defaultValue') != $(echo "${JENKINS_EXT_TRIGGER_CONFIG}" | sed 's/<?xml version="1.1"/<?xml version="1.0"/' | yq -p xml '.project.properties."hudson.model.ParametersDefinitionProperty".parameterDefinitions."hudson.model.StringParameterDefinition".defaultValue') ]] || ! echo "${JENKINS_EXT_TRIGGER_CONFIG}" | sed 's/<?xml version="1.1"/<?xml version="1.0"/' | yq -p xml '.project.builders."hudson.tasks.Shell".command' | grep -q "refs/heads/${BRANCH_NAME}"; then
+                    if [[ $(sed 's/<?xml version="1.1"/<?xml version="1.0"/' "${TEMPDIR}/docker-${CONTAINER_NAME}/.github/jenkins-ext-config.xml" | yq -p xml '.project.properties."hudson.model.ParametersDefinitionProperty".parameterDefinitions."hudson.model.StringParameterDefinition".defaultValue') != $(echo "${JENKINS_EXT_TRIGGER_CONFIG}" | sed 's/<?xml version="1.1"/<?xml version="1.0"/' | yq -p xml '.project.properties."hudson.model.ParametersDefinitionProperty".parameterDefinitions."hudson.model.StringParameterDefinition".defaultValue') ]] || ! echo "${JENKINS_EXT_TRIGGER_CONFIG}" | sed 's/<?xml version="1.1"/<?xml version="1.0"/' | yq -p xml '.project.builders."hudson.tasks.Shell".command' | grep -q "refs/heads/${BRANCH_NAME}"; then
                       echo "External trigger job found on Jenkins, but needs to be updated. Deleting and recreating."
                       curl -X DELETE --retry 5 -u "${JENKINS_USER}:${JENKINS_TOKEN}" "https://ci.linuxserver.io/job/Auto-External-Triggers/job/${LS_REPO}/" || :
                       sleep 2
-                      curl -X POST --retry 5 -f -u "${JENKINS_USER}:${JENKINS_TOKEN}" "https://ci.linuxserver.io/job/Auto-External-Triggers/createItem?name=${LS_REPO}" --header "Content-Type: text/xml" --data-binary @${TEMPDIR}/docker-${CONTAINER_NAME}/.github/jenkins-config.xml
+                      curl -X POST --retry 5 -f -u "${JENKINS_USER}:${JENKINS_TOKEN}" "https://ci.linuxserver.io/job/Auto-External-Triggers/createItem?name=${LS_REPO}" --header "Content-Type: text/xml" --data-binary @${TEMPDIR}/docker-${CONTAINER_NAME}/.github/jenkins-ext-config.xml
                     else
                       echo "External trigger job found on Jenkins, no changes necessary"
                     fi
                   else
-                    echo "Received unexpected status code ${JOB_EXIST_STATUS} for Jenkins external trigger job existence. Failing build!"
+                    echo "Received unexpected status code ${EXT_JOB_EXIST_STATUS} for Jenkins external trigger job existence. Failing build!"
                     exit 1
                   fi
                 else
